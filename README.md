@@ -37,10 +37,12 @@ Implementado y comprobado:
 - Repositorio publicado en GitHub con el historial de commits.
 - README con instrucciones de instalación y arranque.
 
-Pendiente de comprobación para cerrar la revisión del hito 2:
+Verificación desde una copia nueva del repositorio completada:
 
-- Reproducir la instalación, las migraciones y el arranque desde
-  una copia nueva del repositorio.
+- Clonación desde GitHub.
+- Instalación de dependencias mediante `npm ci`.
+- Aplicación de la migración inicial en una base de datos local nueva.
+- Arranque mediante `npm run dev` y visualización correcta de la portada.
 
 Pendiente de desarrollo:
 
@@ -304,6 +306,9 @@ utilizada para registrar las migraciones aplicadas.
 Las comprobaciones de tipos y ESLint, la generación y aplicación
 de la migración inicial y la compilación de producción se han completado
 durante el desarrollo.
+
+También se ha comprobado la instalación y el arranque desde una copia
+nueva del repositorio, utilizando su propia base de datos local.
 
 Las pruebas de autenticación, privacidad y operaciones sobre colecciones
 se realizarán cuando esas funcionalidades estén implementadas.
