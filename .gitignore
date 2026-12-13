@@ -42,3 +42,10 @@ next-env.d.ts
 
 # Estado local y archivos temporales de Wrangler
 .wrangler/
+
+# Archivos generados por OpenNext
+.open-next/
+
+# Variables locales de Cloudflare
+.dev.vars
+.dev.vars.*

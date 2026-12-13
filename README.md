@@ -3,8 +3,9 @@
 Proyecto final de las prácticas CODE NODE.
 
 **Autor:** Miguel Ángel Pérez Rodríguez  
-**Estado:** Hito 2 — arquitectura y esqueleto del proyecto.
+**Estado:** Hito 2 — arquitectura, esqueleto y primer despliegue.
 
+**Demo pública:** https://mi-ludoteca.migueperezdev.workers.dev  
 **Repositorio:** https://github.com/migueperezdev/mi-ludoteca
 
 ## Presentación
@@ -12,49 +13,48 @@ Proyecto final de las prácticas CODE NODE.
 Mi Ludoteca es una aplicación web para Pixel Sur, una asociación
 ficticia de aficionados a los videojuegos de Sevilla.
 
-El proyecto permitirá a sus usuarios organizar una colección privada
-seleccionando juegos de un catálogo compartido, indicando la plataforma
-y asignando un estado: pendiente, jugando, terminado o abandonado.
+El proyecto permitirá organizar una colección privada seleccionando
+juegos de un catálogo compartido, indicando la plataforma y asignando
+un estado: pendiente, jugando, terminado o abandonado.
 
-La especificación del proyecto está disponible en
-[docs/SPEC.md](docs/SPEC.md).
+La especificación está disponible en [docs/SPEC.md](docs/SPEC.md).
 
 ## Estado actual
 
 Implementado y comprobado:
 
-- Proyecto Next.js inicializado con TypeScript y Tailwind CSS.
+- Proyecto Next.js con TypeScript y Tailwind CSS.
 - Página inicial y metadatos personalizados.
 - Especificación incorporada al repositorio.
-- Configuración de Cloudflare D1 para desarrollo local.
 - Esquema de Drizzle para autenticación, catálogo y colecciones.
-- Primera migración SQL generada y aplicada en D1 local.
-- Comprobación de las ocho tablas creadas.
+- Migración inicial generada y aplicada en D1 local.
+- Ocho tablas de la aplicación creadas en local.
 - Comprobaciones de TypeScript y ESLint superadas durante el desarrollo.
-- Compilación de producción completada con `npm run build`.
-- Arranque local de la versión compilada mediante `npm start`,
-  verificando la portada y el título de la pestaña.
-- Repositorio publicado en GitHub con el historial de commits.
-- README con instrucciones de instalación y arranque.
-
-Verificación desde una copia nueva del repositorio completada:
-
-- Clonación desde GitHub.
-- Instalación de dependencias mediante `npm ci`.
-- Aplicación de la migración inicial en una base de datos local nueva.
-- Arranque mediante `npm run dev` y visualización correcta de la portada.
+- Compilación y arranque de producción local comprobados.
+- Repositorio publicado en GitHub con historial de commits.
+- Instalación, migración y arranque comprobados desde una clonación
+  nueva antes de incorporar la configuración de OpenNext.
+- Adaptador OpenNext instalado y configurado.
+- Compilación de OpenNext completada.
+- Vista previa local de Workers comprobada.
+- Base de datos D1 creada en Cloudflare y migración inicial aplicada.
+- Primer despliegue en Cloudflare Workers completado.
+- Portada pública comprobada en el navegador.
 
 Pendiente de desarrollo:
 
 - Carga del catálogo inicial.
-- Conexión de la aplicación con D1.
+- Consultas desde la aplicación a D1.
 - Configuración funcional de Better Auth.
 - Registro, inicio y cierre de sesión.
 - Operaciones y filtros de la colección privada.
-- Despliegue en producción.
 
-La página inicial funciona, pero todavía no consulta la base de datos.
-Las tablas de la aplicación están vacías y no hay cuentas de demostración.
+La demo actual muestra la portada. Todavía no consulta D1 ni ofrece
+registro, login o gestión de colecciones.
+
+El Worker tiene configurado el acceso a la base de datos mediante
+el binding `DB`. Las tablas están creadas, pero no se han cargado
+datos de la aplicación ni cuentas de demostración.
 
 ## Tecnologías
 
@@ -67,27 +67,29 @@ Las tablas de la aplicación están vacías y no hay cuentas de demostración.
 | Drizzle ORM | Definición del esquema y futuras consultas. |
 | Drizzle Kit | Generación de migraciones SQL. |
 | Cloudflare D1 | Base de datos basada en SQLite. |
-| Wrangler | Gestión de D1 y ejecución de migraciones locales. |
 | Better Auth | Autenticación prevista; paquete y tablas preparados. |
+| OpenNext | Adaptación de Next.js para Cloudflare Workers. |
+| Wrangler | Gestión de D1, vista previa y despliegue. |
 | Git y GitHub | Control de versiones y alojamiento del repositorio. |
 
-El stack permite gestionar datos relacionados y preparar el acceso
-privado de cada usuario dentro de una misma aplicación.
+Next.js permite desarrollar la interfaz y la lógica de servidor en
+un mismo proyecto. D1 permite almacenar las entidades relacionadas
+del catálogo y de las colecciones.
 
-El despliegue previsto es en Cloudflare Workers mediante OpenNext.
-Esta integración todavía no está configurada.
+OpenNext adapta la aplicación para ejecutarla en Cloudflare Workers.
 
 ## Requisitos
 
 - Node.js 24.
 - npm.
 - Git.
+- Cuenta de Cloudflare para gestionar recursos remotos y desplegar.
 
 El desarrollo inicial se ha realizado en Windows con Node.js
 24.19.0 y npm 11.17.0.
 
-Para las operaciones locales descritas aquí no se utiliza una base
-de datos remota.
+Las operaciones con D1 que incluyen `--local` utilizan una base
+de datos en el ordenador.
 
 ## Instalación y arranque en local
 
@@ -97,14 +99,13 @@ de datos remota.
 git clone https://github.com/migueperezdev/mi-ludoteca.git
 ```
 
-### 2. Entrar en la carpeta del proyecto
+### 2. Entrar en la carpeta
 
 ```bash
 cd mi-ludoteca
 ```
 
-Los siguientes comandos deben ejecutarse desde esta carpeta,
-donde se encuentra `package.json`.
+Ejecuta los siguientes comandos desde esta carpeta.
 
 ### 3. Instalar las dependencias
 
@@ -112,23 +113,21 @@ donde se encuentra `package.json`.
 npm ci
 ```
 
-Este comando utiliza las versiones registradas en `package-lock.json`.
+Se utilizan las versiones registradas en `package-lock.json`,
+incluida la regla de sustitución de Terser.
 
-### 4. Crear las tablas en D1 local
+### 4. Aplicar las migraciones locales
 
 ```bash
 npx wrangler d1 migrations apply mi-ludoteca-db --local
 ```
 
-Confirma la aplicación de las migraciones cuando Wrangler lo solicite.
+Confirma la aplicación cuando Wrangler lo solicite.
 
-Los datos locales se guardan en `.wrangler/`, una carpeta excluida
-del control de versiones.
+Los datos locales se guardan en `.wrangler/`, excluida de Git.
+Cada copia del proyecto prepara su propia base de datos local.
 
-Cada copia del proyecto debe preparar su propia base de datos local.
-Los datos locales no se transfieren automáticamente a producción.
-
-### 5. Iniciar la aplicación en desarrollo
+### 5. Arrancar en desarrollo
 
 ```bash
 npm run dev
@@ -138,15 +137,16 @@ Abre la dirección indicada por Next.js, normalmente:
 
 http://localhost:3000
 
-Para detener el servidor, pulsa `Ctrl + C` en su terminal.
+Detén el servidor con `Ctrl + C`.
 
 En el estado actual no se necesitan variables de entorno para mostrar
-la página inicial ni para aplicar las migraciones locales.
-Se documentarán cuando se conecte la autenticación.
+la portada ni para aplicar las migraciones locales. Se documentarán
+al conectar la autenticación.
 
-## Compilación y ejecución en modo producción local
+`npm run dev` inicia Next.js. La ejecución dentro del entorno local
+de Workers se comprueba mediante la vista previa de OpenNext.
 
-Detén el servidor de desarrollo antes de utilizar el mismo puerto.
+## Producción local con Next.js
 
 Genera la compilación:
 
@@ -160,41 +160,66 @@ Inicia la versión compilada:
 npm start
 ```
 
-Abre:
+Abre la dirección indicada, normalmente:
 
 http://localhost:3000
 
-Estos comandos permiten probar la versión compilada en el ordenador.
-No publican la aplicación en internet.
+Detén otros servidores que ocupen el mismo puerto.
 
-La compilación y el arranque local de producción se han comprobado
-durante esta etapa, verificando la portada y el título de la pestaña.
+Estos comandos prueban la aplicación compilada en el ordenador;
+no la publican en internet.
 
-## Modelo de datos
+## Compilación y vista previa de Workers
 
-### Catálogo compartido
+Compila la aplicación y genera el Worker:
 
-- `juegos`: ficha única de cada videojuego, identificada por un ID
-  y un slug único.
-- `plataformas`: plataformas disponibles, con un código único.
-- `juegos_plataformas`: relaciona los juegos con las plataformas
-  en las que están disponibles.
+```bash
+npx opennextjs-cloudflare build
+```
 
-Una combinación de juego y plataforma no puede repetirse.
+Inicia la vista previa:
 
-La preparación del catálogo debe evitar fichas duplicadas con nombres
-o slugs diferentes. La restricción de slug único no detecta por sí sola
-todos los posibles duplicados.
+```bash
+npx opennextjs-cloudflare preview
+```
+
+Abre la dirección indicada por Wrangler, normalmente:
+
+http://127.0.0.1:8787
+
+Esta vista previa utiliza el entorno local de ejecución de Workers.
+
+La salida se genera en `.open-next/`, excluida del control de versiones.
+
+Se ha comprobado la carga de la portada, sus estilos y los archivos
+estáticos en esta vista previa.
+
+## Base de datos y migraciones
+
+El esquema describe las tablas en TypeScript.
+Las migraciones contienen las instrucciones SQL para crearlas o modificarlas.
+
+### Modelo del catálogo
+
+- `juegos`: ficha de cada videojuego, con ID y slug único.
+- `plataformas`: plataformas disponibles, con código único.
+- `juegos_plataformas`: combinaciones disponibles de juego y plataforma.
+
+Cada combinación de juego y plataforma es única.
+
+El catálogo se preparará de forma controlada para evitar fichas
+duplicadas con nombres o slugs diferentes. El slug único no detecta
+por sí solo todos los posibles duplicados.
 
 ### Colección privada
 
-- `entradas_coleccion`: relaciona un usuario con una combinación
-  de juego y plataforma y guarda su estado.
+`entradas_coleccion` relaciona un usuario con una combinación
+de juego y plataforma.
 
 Un usuario no puede añadir dos veces la misma combinación.
-Dos usuarios diferentes sí pueden tenerla en sus respectivas colecciones.
+Usuarios diferentes sí pueden tenerla en sus respectivas colecciones.
 
-Los estados permitidos están protegidos mediante una restricción SQL:
+Los estados permitidos son:
 
 - `pendiente`
 - `jugando`
@@ -202,12 +227,13 @@ Los estados permitidos están protegidos mediante una restricción SQL:
 - `abandonado`
 
 El estado predeterminado es `pendiente`.
+Una restricción SQL `CHECK` limita los valores permitidos.
 
 Eliminar una entrada de la colección no elimina el juego del catálogo.
 
-La autorización de acceso se implementará en el servidor al desarrollar
-las operaciones de la colección. El identificador del usuario se obtendrá
-de su sesión.
+La autorización se implementará en el servidor. El usuario propietario
+se obtendrá de la sesión, junto con las comprobaciones necesarias
+para consultar o modificar sus entradas.
 
 ### Autenticación
 
@@ -218,19 +244,129 @@ Se han definido las tablas base de Better Auth:
 - `account`
 - `verification`
 
-Su existencia todavía no implica que el registro o el login funcionen.
+Su existencia todavía no implica que el registro o login funcionen.
 
-### Integridad de los datos
+### Integridad
 
 - Claves primarias para identificar los registros.
 - Claves foráneas para relacionar registros existentes.
 - Restricciones únicas para evitar combinaciones duplicadas.
-- Restricción `CHECK` para los estados de la colección.
-- Eliminación restringida de elementos del catálogo que estén referenciados.
+- Restricción de estados de la colección.
+- Eliminación restringida de elementos del catálogo referenciados.
 - Eliminación en cascada de sesiones, cuentas y entradas de colección
   cuando se elimina su usuario.
 
 No se ha implementado una función de eliminación de usuarios.
+
+### Generar nuevas migraciones
+
+Después de modificar el esquema:
+
+```bash
+npx drizzle-kit generate --name=descripcion_del_cambio
+```
+
+Revisa el SQL antes de aplicarlo.
+
+Las migraciones ya aplicadas se conservan. Los cambios posteriores
+se registran mediante nuevas migraciones.
+
+La carpeta `drizzle/meta/` también se guarda en Git.
+
+Los valores de fechas definidos mediante `$defaultFn` y `$onUpdate`
+se gestionan desde Drizzle. No son valores predeterminados ni triggers
+SQL. Las inserciones SQL directas deben proporcionar las fechas obligatorias.
+
+### Aplicar en local
+
+```bash
+npx wrangler d1 migrations apply mi-ludoteca-db --local
+```
+
+### Aplicar en Cloudflare
+
+Con acceso autorizado a la cuenta propietaria:
+
+```bash
+npx wrangler d1 migrations apply mi-ludoteca-db --remote
+```
+
+`--remote` actúa sobre la base de datos de Cloudflare.
+
+La base local y la remota son independientes. Aplicar una migración
+en local no la aplica automáticamente en producción.
+
+`wrangler.jsonc` contiene el identificador de la base de datos
+de producción del proyecto. No es una contraseña ni concede acceso
+por sí solo.
+
+Para desplegar una copia en otra cuenta, crea una base de datos propia
+y sustituye su identificador en la configuración.
+
+## Despliegue en Cloudflare Workers
+
+La aplicación está publicada en:
+
+https://mi-ludoteca.migueperezdev.workers.dev
+
+Para publicar una nueva versión con acceso autorizado a la cuenta:
+
+### 1. Iniciar sesión
+
+```bash
+npx wrangler login
+```
+
+### 2. Comprobar la cuenta
+
+```bash
+npx wrangler whoami
+```
+
+### 3. Aplicar las migraciones pendientes
+
+Si existen cambios de esquema, revisa y aplica las migraciones
+remotas antes de publicar el código que las necesita.
+
+```bash
+npx wrangler d1 migrations apply mi-ludoteca-db --remote
+```
+
+### 4. Generar la compilación de Workers
+
+```bash
+npx opennextjs-cloudflare build
+```
+
+### 5. Publicar
+
+```bash
+npx opennextjs-cloudflare deploy
+```
+
+El comando de despliegue publica la compilación generada previamente.
+Después de modificar el código, debe generarse una nueva compilación.
+
+El despliegue actual se realiza desde la terminal. Subir commits
+a GitHub no despliega automáticamente la aplicación.
+
+## Configuración de Cloudflare
+
+- `main` apunta a `.open-next/worker.js`.
+- `nodejs_compat` habilita las API de Node.js necesarias.
+- `ASSETS` proporciona acceso a los archivos estáticos.
+- `WORKER_SELF_REFERENCE` referencia al propio Worker.
+- `DB` proporciona acceso a D1.
+- `workers_dev` habilita la dirección pública de Cloudflare.
+- `public/_headers` configura caché para los archivos estáticos
+  versionados de Next.js.
+
+La configuración inicial de OpenNext no incorpora almacenamiento
+adicional para caché incremental. Se revisará si las funcionalidades
+posteriores lo necesitan.
+
+Los archivos `.dev.vars` y `.dev.vars.*` están excluidos de Git
+para las variables locales de Cloudflare.
 
 ## Organización de los archivos
 
@@ -244,41 +380,12 @@ No se ha implementado una función de eliminación de usuarios.
 | `src/db/coleccion.ts` | Tabla de la colección privada. |
 | `src/db/schema.ts` | Exportación conjunta del esquema. |
 | `drizzle.config.ts` | Configuración para generar migraciones. |
-| `drizzle/0000_inicial.sql` | Primera migración de la base de datos. |
-| `drizzle/meta/` | Metadatos utilizados por Drizzle Kit. |
-| `wrangler.jsonc` | Configuración de D1 local. |
+| `drizzle/0000_inicial.sql` | Migración inicial. |
+| `drizzle/meta/` | Metadatos de Drizzle Kit. |
+| `open-next.config.ts` | Configuración del adaptador OpenNext. |
+| `wrangler.jsonc` | Configuración de Workers y D1. |
+| `public/_headers` | Cabeceras de los archivos estáticos. |
 | `docs/SPEC.md` | Especificación del proyecto. |
-
-## Migraciones
-
-El esquema describe las tablas en TypeScript.
-Las migraciones contienen las instrucciones SQL para crearlas o modificarlas.
-
-Después de modificar el esquema, genera una nueva migración:
-
-```bash
-npx drizzle-kit generate --name=descripcion_del_cambio
-```
-
-Revisa el SQL generado y aplícalo en local:
-
-```bash
-npx wrangler d1 migrations apply mi-ludoteca-db --local
-```
-
-Las migraciones y la carpeta `drizzle/meta` se guardan en Git.
-
-Las migraciones ya aplicadas se conservan; los cambios posteriores
-se registran mediante nuevas migraciones.
-
-Los valores de fechas definidos mediante `$defaultFn` y `$onUpdate`
-se gestionan desde Drizzle. No son valores predeterminados ni triggers
-SQL, por lo que las inserciones SQL directas deben proporcionar
-las fechas obligatorias.
-
-El identificador de D1 incluido actualmente en `wrangler.jsonc`
-es provisional para desarrollo local. Se configurará el identificador
-real al preparar la base de datos de producción.
 
 ## Comprobaciones
 
@@ -301,38 +408,53 @@ npx wrangler d1 execute mi-ludoteca-db --local --command "SELECT name FROM sqlit
 ```
 
 Además de las ocho tablas de la aplicación, aparece `d1_migrations`,
-utilizada para registrar las migraciones aplicadas.
+que registra las migraciones aplicadas.
 
-Las comprobaciones de tipos y ESLint, la generación y aplicación
-de la migración inicial y la compilación de producción se han completado
-durante el desarrollo.
+Verificaciones realizadas durante el desarrollo:
 
-También se ha comprobado la instalación y el arranque desde una copia
-nueva del repositorio, utilizando su propia base de datos local.
+- TypeScript y ESLint.
+- Generación y aplicación de la migración inicial en local.
+- Instalación y arranque desde una clonación nueva antes de añadir OpenNext.
+- Compilación y arranque de producción local con Next.js.
+- Compilación de OpenNext tras actualizar Terser.
+- Vista previa local en Workers.
+- Aplicación de la migración inicial en D1 remoto.
+- Despliegue y visualización de la portada pública.
 
 Las pruebas de autenticación, privacidad y operaciones sobre colecciones
 se realizarán cuando esas funcionalidades estén implementadas.
 
-## Avisos de dependencias
+## Dependencias y avisos conocidos
 
-La auditoría realizada durante esta etapa detectó cuatro avisos
-moderados en la cadena de dependencias de desarrollo de Drizzle Kit,
-relacionados con esbuild.
+La instalación de OpenNext añadió avisos relacionados con Terser.
+Se sustituyó la versión afectada por `5.51.3` mediante esta regla
+en `package.json`:
 
-Quedan pendientes de seguimiento. No se ha aplicado
-`npm audit fix --force`, ya que la solución propuesta instalaba
-una versión anterior de Drizzle Kit con cambios incompatibles.
+```json
+"overrides": {
+  "terser": "5.51.3"
+}
+```
 
-Durante la instalación también aparecieron avisos de compatibilidad
-de dependencias de ESLint. La ejecución de `npm run lint` se ha
-completado sin errores con la instalación actual.
+Después del cambio:
 
-## Producción
+- `npm list terser` confirmó la versión sustituida.
+- Los avisos de Terser desaparecieron de `npm audit`.
+- La compilación de OpenNext y la vista previa funcionaron.
 
-Demo pública pendiente de despliegue.
+La última auditoría realizada mantiene cuatro avisos moderados en
+la cadena de dependencias de desarrollo de Drizzle Kit, relacionados
+con esbuild. Quedan pendientes de seguimiento.
 
-El primer despliegue es recomendado para el hito 2 y obligatorio
-para la entrega final.
+No se ha aplicado `npm audit fix --force`, ya que proponía instalar
+versiones anteriores con cambios incompatibles.
+
+Durante la instalación aparecieron avisos de compatibilidad de
+dependencias de ESLint. Su ejecución se completó sin errores
+antes de incorporar OpenNext.
+
+El despliegue mostró una advertencia de Node `DEP0190`.
+La publicación terminó correctamente.
 
 ## Alcance
 
