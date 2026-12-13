@@ -226,8 +226,9 @@ La compilación de producción se ejecuta con:
 npm run build
 ```
 
-La comprobación de compilación de producción queda pendiente en esta
-etapa del proyecto.
+Compilación de producción comprobada con `npm run build`.
+Arranque local de la versión compilada comprobado con `npm start`,
+verificando la portada y el título de la pestaña.
 
 ## Avisos de dependencias
 
