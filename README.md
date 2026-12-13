@@ -3,7 +3,9 @@
 Proyecto final de las prácticas CODE NODE.
 
 **Autor:** Miguel Ángel Pérez Rodríguez  
-**Estado:** Hito 2 en desarrollo — arquitectura y esqueleto del proyecto.
+**Estado:** Hito 2 — arquitectura y esqueleto del proyecto.
+
+**Repositorio:** https://github.com/migueperezdev/mi-ludoteca
 
 ## Presentación
 
@@ -29,15 +31,24 @@ Implementado y comprobado:
 - Primera migración SQL generada y aplicada en D1 local.
 - Comprobación de las ocho tablas creadas.
 - Comprobaciones de TypeScript y ESLint superadas durante el desarrollo.
+- Compilación de producción completada con `npm run build`.
+- Arranque local de la versión compilada mediante `npm start`,
+  verificando la portada y el título de la pestaña.
+- Repositorio publicado en GitHub con el historial de commits.
+- README con instrucciones de instalación y arranque.
 
-Pendiente:
+Pendiente de comprobación para cerrar la revisión del hito 2:
+
+- Reproducir la instalación, las migraciones y el arranque desde
+  una copia nueva del repositorio.
+
+Pendiente de desarrollo:
 
 - Carga del catálogo inicial.
 - Conexión de la aplicación con D1.
 - Configuración funcional de Better Auth.
 - Registro, inicio y cierre de sesión.
 - Operaciones y filtros de la colección privada.
-- Publicación del repositorio en GitHub.
 - Despliegue en producción.
 
 La página inicial funciona, pero todavía no consulta la base de datos.
@@ -56,7 +67,7 @@ Las tablas de la aplicación están vacías y no hay cuentas de demostración.
 | Cloudflare D1 | Base de datos basada en SQLite. |
 | Wrangler | Gestión de D1 y ejecución de migraciones locales. |
 | Better Auth | Autenticación prevista; paquete y tablas preparados. |
-| Git | Control de versiones. |
+| Git y GitHub | Control de versiones y alojamiento del repositorio. |
 
 El stack permite gestionar datos relacionados y preparar el acceso
 privado de cada usuario dentro de una misma aplicación.
@@ -68,7 +79,7 @@ Esta integración todavía no está configurada.
 
 - Node.js 24.
 - npm.
-- Git, si se obtiene el proyecto mediante clonación.
+- Git.
 
 El desarrollo inicial se ha realizado en Windows con Node.js
 24.19.0 y npm 11.17.0.
@@ -76,14 +87,24 @@ El desarrollo inicial se ha realizado en Windows con Node.js
 Para las operaciones locales descritas aquí no se utiliza una base
 de datos remota.
 
-## Arranque en local
+## Instalación y arranque en local
 
-### 1. Abrir la carpeta del proyecto
+### 1. Clonar el repositorio
 
-Obtén una copia del repositorio y abre una terminal dentro de
-la carpeta `mi-ludoteca`, donde se encuentra `package.json`.
+```bash
+git clone https://github.com/migueperezdev/mi-ludoteca.git
+```
 
-### 2. Instalar las dependencias
+### 2. Entrar en la carpeta del proyecto
+
+```bash
+cd mi-ludoteca
+```
+
+Los siguientes comandos deben ejecutarse desde esta carpeta,
+donde se encuentra `package.json`.
+
+### 3. Instalar las dependencias
 
 ```bash
 npm ci
@@ -91,7 +112,7 @@ npm ci
 
 Este comando utiliza las versiones registradas en `package-lock.json`.
 
-### 3. Crear las tablas en D1 local
+### 4. Crear las tablas en D1 local
 
 ```bash
 npx wrangler d1 migrations apply mi-ludoteca-db --local
@@ -105,7 +126,7 @@ del control de versiones.
 Cada copia del proyecto debe preparar su propia base de datos local.
 Los datos locales no se transfieren automáticamente a producción.
 
-### 4. Iniciar la aplicación
+### 5. Iniciar la aplicación en desarrollo
 
 ```bash
 npm run dev
@@ -121,6 +142,32 @@ En el estado actual no se necesitan variables de entorno para mostrar
 la página inicial ni para aplicar las migraciones locales.
 Se documentarán cuando se conecte la autenticación.
 
+## Compilación y ejecución en modo producción local
+
+Detén el servidor de desarrollo antes de utilizar el mismo puerto.
+
+Genera la compilación:
+
+```bash
+npm run build
+```
+
+Inicia la versión compilada:
+
+```bash
+npm start
+```
+
+Abre:
+
+http://localhost:3000
+
+Estos comandos permiten probar la versión compilada en el ordenador.
+No publican la aplicación en internet.
+
+La compilación y el arranque local de producción se han comprobado
+durante esta etapa, verificando la portada y el título de la pestaña.
+
 ## Modelo de datos
 
 ### Catálogo compartido
@@ -133,6 +180,10 @@ Se documentarán cuando se conecte la autenticación.
 
 Una combinación de juego y plataforma no puede repetirse.
 
+La preparación del catálogo debe evitar fichas duplicadas con nombres
+o slugs diferentes. La restricción de slug único no detecta por sí sola
+todos los posibles duplicados.
+
 ### Colección privada
 
 - `entradas_coleccion`: relaciona un usuario con una combinación
@@ -142,10 +193,19 @@ Un usuario no puede añadir dos veces la misma combinación.
 Dos usuarios diferentes sí pueden tenerla en sus respectivas colecciones.
 
 Los estados permitidos están protegidos mediante una restricción SQL:
-`pendiente`, `jugando`, `terminado` y `abandonado`.
+
+- `pendiente`
+- `jugando`
+- `terminado`
+- `abandonado`
+
+El estado predeterminado es `pendiente`.
+
+Eliminar una entrada de la colección no elimina el juego del catálogo.
 
 La autorización de acceso se implementará en el servidor al desarrollar
-las operaciones de la colección.
+las operaciones de la colección. El identificador del usuario se obtendrá
+de su sesión.
 
 ### Autenticación
 
@@ -157,6 +217,18 @@ Se han definido las tablas base de Better Auth:
 - `verification`
 
 Su existencia todavía no implica que el registro o el login funcionen.
+
+### Integridad de los datos
+
+- Claves primarias para identificar los registros.
+- Claves foráneas para relacionar registros existentes.
+- Restricciones únicas para evitar combinaciones duplicadas.
+- Restricción `CHECK` para los estados de la colección.
+- Eliminación restringida de elementos del catálogo que estén referenciados.
+- Eliminación en cascada de sesiones, cuentas y entradas de colección
+  cuando se elimina su usuario.
+
+No se ha implementado una función de eliminación de usuarios.
 
 ## Organización de los archivos
 
@@ -170,11 +242,15 @@ Su existencia todavía no implica que el registro o el login funcionen.
 | `src/db/coleccion.ts` | Tabla de la colección privada. |
 | `src/db/schema.ts` | Exportación conjunta del esquema. |
 | `drizzle.config.ts` | Configuración para generar migraciones. |
-| `drizzle/` | Migraciones SQL y metadatos de Drizzle Kit. |
+| `drizzle/0000_inicial.sql` | Primera migración de la base de datos. |
+| `drizzle/meta/` | Metadatos utilizados por Drizzle Kit. |
 | `wrangler.jsonc` | Configuración de D1 local. |
 | `docs/SPEC.md` | Especificación del proyecto. |
 
 ## Migraciones
+
+El esquema describe las tablas en TypeScript.
+Las migraciones contienen las instrucciones SQL para crearlas o modificarlas.
 
 Después de modificar el esquema, genera una nueva migración:
 
@@ -192,6 +268,11 @@ Las migraciones y la carpeta `drizzle/meta` se guardan en Git.
 
 Las migraciones ya aplicadas se conservan; los cambios posteriores
 se registran mediante nuevas migraciones.
+
+Los valores de fechas definidos mediante `$defaultFn` y `$onUpdate`
+se gestionan desde Drizzle. No son valores predeterminados ni triggers
+SQL, por lo que las inserciones SQL directas deben proporcionar
+las fechas obligatorias.
 
 El identificador de D1 incluido actualmente en `wrangler.jsonc`
 es provisional para desarrollo local. Se configurará el identificador
@@ -220,15 +301,12 @@ npx wrangler d1 execute mi-ludoteca-db --local --command "SELECT name FROM sqlit
 Además de las ocho tablas de la aplicación, aparece `d1_migrations`,
 utilizada para registrar las migraciones aplicadas.
 
-La compilación de producción se ejecuta con:
+Las comprobaciones de tipos y ESLint, la generación y aplicación
+de la migración inicial y la compilación de producción se han completado
+durante el desarrollo.
 
-```bash
-npm run build
-```
-
-Compilación de producción comprobada con `npm run build`.
-Arranque local de la versión compilada comprobado con `npm start`,
-verificando la portada y el título de la pestaña.
+Las pruebas de autenticación, privacidad y operaciones sobre colecciones
+se realizarán cuando esas funcionalidades estén implementadas.
 
 ## Avisos de dependencias
 
@@ -240,9 +318,16 @@ Quedan pendientes de seguimiento. No se ha aplicado
 `npm audit fix --force`, ya que la solución propuesta instalaba
 una versión anterior de Drizzle Kit con cambios incompatibles.
 
+Durante la instalación también aparecieron avisos de compatibilidad
+de dependencias de ESLint. La ejecución de `npm run lint` se ha
+completado sin errores con la instalación actual.
+
 ## Producción
 
 Demo pública pendiente de despliegue.
+
+El primer despliegue es recomendado para el hito 2 y obligatorio
+para la entrega final.
 
 ## Alcance
 
