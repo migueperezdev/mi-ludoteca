@@ -8,6 +8,8 @@ import {
   plataformas,
 } from "@/db/catalogo";
 
+import AnadirColeccion from "./anadir-coleccion";
+
 export const dynamic = "force-dynamic";
 
 export default async function CatalogoPage() {
@@ -37,16 +39,45 @@ export default async function CatalogoPage() {
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-16 text-slate-100">
       <div className="mx-auto max-w-3xl">
-        <Link
-          href="/"
-          className="text-cyan-300 underline underline-offset-4"
-        >
-          Volver al inicio
-        </Link>
+        <nav aria-label="Navegación del catálogo">
+          <ul className="flex flex-wrap gap-5">
+            <li>
+              <Link
+                href="/"
+                className="text-cyan-300 underline underline-offset-4"
+              >
+                Volver al inicio
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href="/coleccion"
+                className="text-cyan-300 underline underline-offset-4"
+              >
+                Mi colección
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href="/login"
+                className="text-cyan-300 underline underline-offset-4"
+              >
+                Iniciar sesión
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
         <h1 className="mt-8 text-4xl font-bold">
           Catálogo de videojuegos
         </h1>
+
+        <p className="mt-4 text-slate-300">
+          Añade juegos a tu colección eligiendo su plataforma.
+          Necesitas una sesión iniciada para guardarlos.
+        </p>
 
         {catalogo.length === 0 ? (
           <p className="mt-6 text-slate-300">
@@ -74,19 +105,25 @@ export default async function CatalogoPage() {
                       Sin plataformas disponibles.
                     </p>
                   ) : (
-                    <ul
-                      aria-label="Plataformas disponibles"
-                      className="mt-3 flex flex-wrap gap-2"
-                    >
-                      {plataformasDelJuego.map((plataforma) => (
-                        <li
-                          key={plataforma.id}
-                          className="rounded-full bg-slate-800 px-3 py-1 text-sm text-cyan-200"
-                        >
-                          {plataforma.nombre}
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <ul
+                        aria-label="Plataformas disponibles"
+                        className="mt-3 flex flex-wrap gap-2"
+                      >
+                        {plataformasDelJuego.map((plataforma) => (
+                          <li
+                            key={plataforma.id}
+                            className="rounded-full bg-slate-800 px-3 py-1 text-sm text-cyan-200"
+                          >
+                            {plataforma.nombre}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <AnadirColeccion
+                        plataformas={plataformasDelJuego}
+                      />
+                    </>
                   )}
                 </li>
               );
