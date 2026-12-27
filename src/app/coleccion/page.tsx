@@ -13,6 +13,7 @@ import {
 } from "@/db/catalogo";
 
 import FormularioEstado from "./formulario-estado";
+import EliminarEntrada from "./eliminar-entrada";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +126,12 @@ export default async function ColeccionPage() {
                 <FormularioEstado
                   entradaId={entrada.id}
                   estadoActual={entrada.estado}
+                />
+
+                <EliminarEntrada
+                  entradaId={entrada.id}
+                  titulo={entrada.titulo}
+                  plataforma={entrada.plataforma}
                 />
               </li>
             ))}
