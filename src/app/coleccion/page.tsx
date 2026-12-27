@@ -12,6 +12,8 @@ import {
   plataformas,
 } from "@/db/catalogo";
 
+import FormularioEstado from "./formulario-estado";
+
 export const dynamic = "force-dynamic";
 
 const nombresEstados = {
@@ -60,12 +62,27 @@ export default async function ColeccionPage() {
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-16 text-slate-100">
       <div className="mx-auto max-w-3xl">
-        <Link
-          href="/perfil"
-          className="text-cyan-300 underline underline-offset-4"
-        >
-          Volver a mi perfil
-        </Link>
+        <nav aria-label="Navegación de la colección">
+          <ul className="flex flex-wrap gap-5">
+            <li>
+              <Link
+                href="/perfil"
+                className="text-cyan-300 underline underline-offset-4"
+              >
+                Volver a mi perfil
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                href="/catalogo"
+                className="text-cyan-300 underline underline-offset-4"
+              >
+                Ver el catálogo
+              </Link>
+            </li>
+          </ul>
+        </nav>
 
         <h1 className="mt-8 text-3xl font-bold">Mi colección</h1>
 
@@ -104,6 +121,11 @@ export default async function ColeccionPage() {
                 <p className="mt-2 text-slate-300">
                   Estado: {nombresEstados[entrada.estado]}
                 </p>
+
+                <FormularioEstado
+                  entradaId={entrada.id}
+                  estadoActual={entrada.estado}
+                />
               </li>
             ))}
           </ul>
