@@ -3,120 +3,124 @@
 Proyecto final de las prácticas CODE NODE.
 
 **Autor:** Miguel Ángel Pérez Rodríguez  
-**Estado:** Hito 2 — arquitectura, esqueleto y primer despliegue.
+**Estado:** Hito 3 — funcionalidades del MVP implementadas y pruebas locales realizadas.
 
-**Demo pública:** https://mi-ludoteca.migueperezdev.workers.dev  
-**Repositorio:** https://github.com/migueperezdev/mi-ludoteca
+**Repositorio:** https://github.com/migueperezdev/mi-ludoteca  
+**Despliegue del Hito 2:** https://mi-ludoteca.migueperezdev.workers.dev
+
+> La dirección pública corresponde al primer despliegue del Hito 2.
+> Las funcionalidades descritas a continuación se han comprobado en
+> local y en la vista previa local de Cloudflare Workers.
+> La actualización del despliegue público está pendiente.
 
 ## Presentación
 
 Mi Ludoteca es una aplicación web para Pixel Sur, una asociación
 ficticia de aficionados a los videojuegos de Sevilla.
 
-El proyecto permitirá organizar una colección privada seleccionando
-juegos de un catálogo compartido, indicando la plataforma y asignando
-un estado: pendiente, jugando, terminado o abandonado.
+Permite crear una cuenta y gestionar una colección privada utilizando
+un catálogo compartido. Cada entrada relaciona un juego con una
+plataforma y un estado: pendiente, jugando, terminado o abandonado.
 
-La especificación está disponible en [docs/SPEC.md](docs/SPEC.md).
+La especificación del proyecto está en [docs/SPEC.md](docs/SPEC.md).
 
-## Estado actual
+## Funcionalidades implementadas
 
-Implementado y comprobado:
+- Registro con nombre, correo electrónico y contraseña.
+- Inicio y cierre de sesión mediante Better Auth.
+- Perfil y colección protegidos por autenticación.
+- Catálogo compartido consultado desde D1.
+- Selección de plataforma y estado inicial al añadir un juego.
+- Consulta de la colección privada del usuario.
+- Cambio del estado de una entrada.
+- Cambio de plataforma dentro de las disponibles para ese mismo juego.
+- Confirmación antes de eliminar una entrada.
+- Prevención de duplicados por usuario, juego y plataforma.
+- Filtros por estado y plataforma, utilizados por separado o combinados.
+- Limpieza de filtros.
+- Colección ordenada por fecha de incorporación, con las entradas
+  más recientes primero.
+- Mensajes de validación, éxito, colección vacía y filtros sin resultados.
+- Pantalla para errores inesperados, con opciones para recargar
+  la página o volver al inicio.
+- Formularios con controles deshabilitados durante el envío.
+- Diseño adaptable a móvil y escritorio.
 
-- Proyecto Next.js con TypeScript y Tailwind CSS.
-- Página inicial y metadatos personalizados.
-- Especificación incorporada al repositorio.
-- Esquema de Drizzle para autenticación, catálogo y colecciones.
-- Migración inicial generada y aplicada en D1 local.
-- Ocho tablas de la aplicación creadas en local.
-- Comprobaciones de TypeScript y ESLint superadas durante el desarrollo.
-- Compilación y arranque de producción local comprobados.
-- Repositorio publicado en GitHub con historial de commits.
-- Instalación, migración y arranque comprobados desde una clonación
-  nueva antes de incorporar la configuración de OpenNext.
-- Adaptador OpenNext instalado y configurado.
-- Compilación de OpenNext completada.
-- Vista previa local de Workers comprobada.
-- Base de datos D1 creada en Cloudflare y migración inicial aplicada.
-- Primer despliegue en Cloudflare Workers completado.
-- Portada pública comprobada en el navegador.
-
-Pendiente de desarrollo:
-
-- Carga del catálogo inicial.
-- Consultas desde la aplicación a D1.
-- Configuración funcional de Better Auth.
-- Registro, inicio y cierre de sesión.
-- Operaciones y filtros de la colección privada.
-
-La demo actual muestra la portada. Todavía no consulta D1 ni ofrece
-registro, login o gestión de colecciones.
-
-El Worker tiene configurado el acceso a la base de datos mediante
-el binding `DB`. Las tablas están creadas, pero no se han cargado
-datos de la aplicación ni cuentas de demostración.
+Las operaciones sobre la colección comprueban la sesión y la propiedad
+de la entrada en el servidor.
 
 ## Tecnologías
 
 | Tecnología | Uso |
 |---|---|
-| Next.js · App Router | Estructura de la aplicación y sus rutas. |
-| React | Componentes de la interfaz. |
+| Next.js · App Router | Rutas, renderizado y lógica de servidor. |
+| React | Componentes y formularios interactivos. |
 | TypeScript | Comprobación estática de tipos. |
-| Tailwind CSS | Estilos de la interfaz. |
-| Drizzle ORM | Definición del esquema y futuras consultas. |
+| Tailwind CSS | Estilos y adaptación de la interfaz. |
+| Better Auth | Registro, autenticación y sesiones. |
+| Drizzle ORM | Esquema y consultas parametrizadas. |
 | Drizzle Kit | Generación de migraciones SQL. |
 | Cloudflare D1 | Base de datos basada en SQLite. |
-| Better Auth | Autenticación prevista; paquete y tablas preparados. |
 | OpenNext | Adaptación de Next.js para Cloudflare Workers. |
-| Wrangler | Gestión de D1, vista previa y despliegue. |
+| Wrangler | Migraciones, consultas a D1, vista previa y despliegue. |
+| ESLint | Revisión estática del código. |
 | Git y GitHub | Control de versiones y alojamiento del repositorio. |
 
-Next.js permite desarrollar la interfaz y la lógica de servidor en
-un mismo proyecto. D1 permite almacenar las entidades relacionadas
-del catálogo y de las colecciones.
-
-OpenNext adapta la aplicación para ejecutarla en Cloudflare Workers.
+Next.js reúne la interfaz y la lógica de servidor en un mismo proyecto.
+Drizzle permite trabajar con las tablas de D1 desde TypeScript.
+OpenNext genera la versión de la aplicación destinada a Workers.
 
 ## Requisitos
 
 - Node.js 24.
 - npm.
 - Git.
-- Cuenta de Cloudflare para gestionar recursos remotos y desplegar.
+- Cuenta de Cloudflare y permisos sobre sus recursos para realizar
+  operaciones remotas o desplegar.
 
-El desarrollo inicial se ha realizado en Windows con Node.js
-24.19.0 y npm 11.17.0.
+El desarrollo se ha realizado en Windows con Node.js 24.19.0
+y npm 11.17.0.
 
-Las operaciones con D1 que incluyen `--local` utilizan una base
-de datos en el ordenador.
+OpenNext muestra una advertencia sobre la compatibilidad con Windows
+y recomienda WSL. La compilación y el recorrido local de autenticación,
+catálogo y actualización de una entrada se han completado en el
+entorno Windows utilizado para este proyecto.
 
-## Instalación y arranque en local
+## Instalación y arranque local
 
-### 1. Clonar el repositorio
+Ejecuta los comandos desde la raíz del proyecto.
+
+### 1. Clonar e instalar
 
 ```bash
 git clone https://github.com/migueperezdev/mi-ludoteca.git
-```
-
-### 2. Entrar en la carpeta
-
-```bash
 cd mi-ludoteca
-```
-
-Ejecuta los siguientes comandos desde esta carpeta.
-
-### 3. Instalar las dependencias
-
-```bash
 npm ci
 ```
 
-Se utilizan las versiones registradas en `package-lock.json`,
-incluida la regla de sustitución de Terser.
+`npm ci` instala las versiones registradas en `package-lock.json`.
 
-### 4. Aplicar las migraciones locales
+### 2. Configurar la autenticación
+
+Crea en la raíz un archivo `.env.local`:
+
+```dotenv
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=SUSTITUIR_POR_UN_SECRETO_ALEATORIO
+```
+
+Genera un secreto aleatorio con:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copia el resultado como valor de `BETTER_AUTH_SECRET`.
+
+El texto de ejemplo debe sustituirse antes de arrancar la aplicación.
+El secreto debe mantenerse privado y no debe subirse al repositorio.
+
+### 3. Aplicar las migraciones locales
 
 ```bash
 npx wrangler d1 migrations apply mi-ludoteca-db --local
@@ -127,97 +131,130 @@ Confirma la aplicación cuando Wrangler lo solicite.
 Los datos locales se guardan en `.wrangler/`, excluida de Git.
 Cada copia del proyecto prepara su propia base de datos local.
 
+### 4. Cargar el catálogo inicial
+
+```bash
+npx wrangler d1 execute mi-ludoteca-db --local --file=data/catalogo.sql
+```
+
+El catálogo inicial contiene:
+
+- Celeste: PC y Nintendo Switch.
+- Hollow Knight: PC y Nintendo Switch.
+- Stardew Valley: PC y Nintendo Switch.
+- Super Mario Odyssey: Nintendo Switch.
+
+El archivo utiliza identificadores estables y evita volver a insertar
+registros con el mismo identificador al repetir la carga.
+
+Para modificar datos ya existentes, debe prepararse una actualización
+explícita: repetir el archivo no sobrescribe esos registros.
+
 ### 5. Arrancar en desarrollo
 
 ```bash
 npm run dev
 ```
 
-Abre la dirección indicada por Next.js, normalmente:
+Abre:
 
 http://localhost:3000
+
+Utiliza `localhost` para mantener la misma dirección configurada
+en `BETTER_AUTH_URL`.
+
+Crea una cuenta desde `/registro`. Las cuentas y las sesiones se
+guardan en la base de datos local.
 
 Detén el servidor con `Ctrl + C`.
 
-En el estado actual no se necesitan variables de entorno para mostrar
-la portada ni para aplicar las migraciones locales. Se documentarán
-al conectar la autenticación.
+## Compilación y vista previa local de Workers
 
-`npm run dev` inicia Next.js. La ejecución dentro del entorno local
-de Workers se comprueba mediante la vista previa de OpenNext.
+Esta prueba permite ejecutar la aplicación compilada dentro del
+entorno local de Workers.
 
-## Producción local con Next.js
+### 1. Preparar las variables locales de Wrangler
 
-Genera la compilación:
+Crea `.dev.vars` en la raíz y copia las dos variables de `.env.local`,
+con los mismos valores:
+
+- `BETTER_AUTH_URL`
+- `BETTER_AUTH_SECRET`
+
+Mantén `BETTER_AUTH_URL=http://localhost:3000` para los comandos
+de esta sección.
+
+Comprueba que ambos archivos están excluidos de Git:
 
 ```bash
-npm run build
+git check-ignore .env.local .dev.vars
 ```
 
-Inicia la versión compilada:
+### 2. Generar la compilación
 
-```bash
-npm start
-```
-
-Abre la dirección indicada, normalmente:
-
-http://localhost:3000
-
-Detén otros servidores que ocupen el mismo puerto.
-
-Estos comandos prueban la aplicación compilada en el ordenador;
-no la publican en internet.
-
-## Compilación y vista previa de Workers
-
-Compila la aplicación y genera el Worker:
+Detén cualquier servidor que ocupe el puerto 3000 y ejecuta:
 
 ```bash
 npx opennextjs-cloudflare build
 ```
 
-Inicia la vista previa:
+Este comando compila Next.js y genera el Worker en
+`.open-next/worker.js`.
+
+### 3. Iniciar la vista previa
 
 ```bash
-npx opennextjs-cloudflare preview
+npx opennextjs-cloudflare preview --port 3000
 ```
 
-Abre la dirección indicada por Wrangler, normalmente:
+Abre:
 
-http://127.0.0.1:8787
+http://localhost:3000
 
-Esta vista previa utiliza el entorno local de ejecución de Workers.
+La vista previa utiliza D1 local y las variables de `.dev.vars`.
+No publica la aplicación ni modifica la base de datos remota.
 
-La salida se genera en `.open-next/`, excluida del control de versiones.
+Después de cambiar el código, vuelve a generar la compilación
+para probar esos cambios en la vista previa.
 
-Se ha comprobado la carga de la portada, sus estilos y los archivos
-estáticos en esta vista previa.
+La carpeta `.open-next/` está excluida de Git.
 
-## Base de datos y migraciones
+## Rutas principales
 
-El esquema describe las tablas en TypeScript.
-Las migraciones contienen las instrucciones SQL para crearlas o modificarlas.
+| Ruta | Función |
+|---|---|
+| `/` | Presentación y navegación inicial. |
+| `/registro` | Creación de una cuenta. |
+| `/login` | Inicio de sesión. |
+| `/perfil` | Datos del usuario y cierre de sesión. |
+| `/catalogo` | Catálogo compartido y formulario para añadir juegos. |
+| `/coleccion` | Colección privada, filtros y operaciones de edición. |
+| `/api/auth/[...all]` | Peticiones gestionadas por Better Auth. |
 
-### Modelo del catálogo
+Las páginas `/perfil` y `/coleccion` redirigen al inicio de sesión
+cuando no existe una sesión válida.
 
-- `juegos`: ficha de cada videojuego, con ID y slug único.
-- `plataformas`: plataformas disponibles, con código único.
+## Base de datos
+
+### Catálogo compartido
+
+- `juegos`: identificador, slug único y título del videojuego.
+- `plataformas`: identificador, código único y nombre.
 - `juegos_plataformas`: combinaciones disponibles de juego y plataforma.
 
 Cada combinación de juego y plataforma es única.
 
-El catálogo se preparará de forma controlada para evitar fichas
-duplicadas con nombres o slugs diferentes. El slug único no detecta
-por sí solo todos los posibles duplicados.
+Las fichas del catálogo se preparan de forma controlada. Los usuarios
+seleccionan juegos existentes; no crean fichas nuevas desde la interfaz.
+
+El slug único ayuda a evitar duplicados, pero no detecta por sí solo
+todas las posibles variantes del nombre de un mismo juego.
 
 ### Colección privada
 
 `entradas_coleccion` relaciona un usuario con una combinación
-de juego y plataforma.
-
-Un usuario no puede añadir dos veces la misma combinación.
-Usuarios diferentes sí pueden tenerla en sus respectivas colecciones.
+de juego y plataforma. Incluye estado, fecha de creación
+y fecha de actualización.
 
 Los estados permitidos son:
 
@@ -226,41 +263,53 @@ Los estados permitidos son:
 - `terminado`
 - `abandonado`
 
-El estado predeterminado es `pendiente`.
-Una restricción SQL `CHECK` limita los valores permitidos.
+El estado predeterminado es `pendiente`. Al añadir un juego,
+el usuario puede seleccionar otro estado inicial.
 
-Eliminar una entrada de la colección no elimina el juego del catálogo.
+Un usuario no puede repetir la misma combinación de juego y plataforma.
+Usuarios diferentes sí pueden incorporarla a sus respectivas colecciones.
 
-La autorización se implementará en el servidor. El usuario propietario
-se obtendrá de la sesión, junto con las comprobaciones necesarias
-para consultar o modificar sus entradas.
+Cambiar la plataforma conserva el estado y la fecha de incorporación.
+Eliminar una entrada no elimina el juego del catálogo ni las entradas
+de otros usuarios.
 
 ### Autenticación
 
-Se han definido las tablas base de Better Auth:
+Better Auth utiliza estas tablas:
 
 - `user`
 - `session`
 - `account`
 - `verification`
 
-Su existencia todavía no implica que el registro o login funcionen.
+El registro, el inicio de sesión y el cierre de sesión están conectados
+a la base de datos mediante el adaptador de Drizzle.
 
-### Integridad
+### Integridad y autorización
 
-- Claves primarias para identificar los registros.
+- Claves primarias para identificar registros.
 - Claves foráneas para relacionar registros existentes.
-- Restricciones únicas para evitar combinaciones duplicadas.
-- Restricción de estados de la colección.
+- Restricciones únicas para evitar duplicados.
+- Restricción SQL `CHECK` para los estados permitidos.
 - Eliminación restringida de elementos del catálogo referenciados.
-- Eliminación en cascada de sesiones, cuentas y entradas de colección
-  cuando se elimina su usuario.
+- Eliminación en cascada de sesiones, cuentas y entradas cuando
+  se elimina su usuario.
 
-No se ha implementado una función de eliminación de usuarios.
+No existe una función pública para eliminar usuarios.
 
-### Generar nuevas migraciones
+La identidad del propietario se obtiene de la sesión en el servidor.
+Las actualizaciones y eliminaciones incluyen en su condición tanto
+el identificador de la entrada como el del usuario autenticado.
 
-Después de modificar el esquema:
+El servidor también valida que la plataforma elegida pertenece
+al mismo juego y que el cambio no crea una entrada duplicada.
+
+Los identificadores y valores enviados desde el navegador se consideran
+datos que deben validarse, aunque procedan de campos ocultos o selectores.
+
+## Migraciones y mantenimiento del catálogo
+
+Después de modificar el esquema, genera una nueva migración:
 
 ```bash
 npx drizzle-kit generate --name=descripcion_del_cambio
@@ -269,104 +318,31 @@ npx drizzle-kit generate --name=descripcion_del_cambio
 Revisa el SQL antes de aplicarlo.
 
 Las migraciones ya aplicadas se conservan. Los cambios posteriores
-se registran mediante nuevas migraciones.
+se registran mediante nuevas migraciones. La carpeta `drizzle/meta/`
+también se guarda en Git.
 
-La carpeta `drizzle/meta/` también se guarda en Git.
-
-Los valores de fechas definidos mediante `$defaultFn` y `$onUpdate`
-se gestionan desde Drizzle. No son valores predeterminados ni triggers
-SQL. Las inserciones SQL directas deben proporcionar las fechas obligatorias.
-
-### Aplicar en local
+Aplicar en local:
 
 ```bash
 npx wrangler d1 migrations apply mi-ludoteca-db --local
 ```
 
-### Aplicar en Cloudflare
-
-Con acceso autorizado a la cuenta propietaria:
+Aplicar en Cloudflare, con acceso autorizado:
 
 ```bash
 npx wrangler d1 migrations apply mi-ludoteca-db --remote
 ```
 
-`--remote` actúa sobre la base de datos de Cloudflare.
+La base local y la remota son independientes.
 
-La base local y la remota son independientes. Aplicar una migración
-en local no la aplica automáticamente en producción.
+Los valores de fecha definidos mediante `$defaultFn` y `$onUpdate`
+se gestionan desde Drizzle. No son valores predeterminados ni triggers
+SQL. Las inserciones SQL directas deben proporcionar las fechas
+obligatorias cuando corresponda.
 
-`wrangler.jsonc` contiene el identificador de la base de datos
-de producción del proyecto. No es una contraseña ni concede acceso
-por sí solo.
-
-Para desplegar una copia en otra cuenta, crea una base de datos propia
-y sustituye su identificador en la configuración.
-
-## Despliegue en Cloudflare Workers
-
-La aplicación está publicada en:
-
-https://mi-ludoteca.migueperezdev.workers.dev
-
-Para publicar una nueva versión con acceso autorizado a la cuenta:
-
-### 1. Iniciar sesión
-
-```bash
-npx wrangler login
-```
-
-### 2. Comprobar la cuenta
-
-```bash
-npx wrangler whoami
-```
-
-### 3. Aplicar las migraciones pendientes
-
-Si existen cambios de esquema, revisa y aplica las migraciones
-remotas antes de publicar el código que las necesita.
-
-```bash
-npx wrangler d1 migrations apply mi-ludoteca-db --remote
-```
-
-### 4. Generar la compilación de Workers
-
-```bash
-npx opennextjs-cloudflare build
-```
-
-### 5. Publicar
-
-```bash
-npx opennextjs-cloudflare deploy
-```
-
-El comando de despliegue publica la compilación generada previamente.
-Después de modificar el código, debe generarse una nueva compilación.
-
-El despliegue actual se realiza desde la terminal. Subir commits
-a GitHub no despliega automáticamente la aplicación.
-
-## Configuración de Cloudflare
-
-- `main` apunta a `.open-next/worker.js`.
-- `nodejs_compat` habilita las API de Node.js necesarias.
-- `ASSETS` proporciona acceso a los archivos estáticos.
-- `WORKER_SELF_REFERENCE` referencia al propio Worker.
-- `DB` proporciona acceso a D1.
-- `workers_dev` habilita la dirección pública de Cloudflare.
-- `public/_headers` configura caché para los archivos estáticos
-  versionados de Next.js.
-
-La configuración inicial de OpenNext no incorpora almacenamiento
-adicional para caché incremental. Se revisará si las funcionalidades
-posteriores lo necesitan.
-
-Los archivos `.dev.vars` y `.dev.vars.*` están excluidos de Git
-para las variables locales de Cloudflare.
+El catálogo puede ampliarse añadiendo juegos, plataformas y relaciones
+con identificadores nuevos, conservando los utilizados por las
+colecciones existentes.
 
 ## Organización de los archivos
 
@@ -375,16 +351,35 @@ para las variables locales de Cloudflare.
 | `src/app/page.tsx` | Página inicial. |
 | `src/app/layout.tsx` | Estructura general, idioma y metadatos. |
 | `src/app/globals.css` | Estilos globales. |
-| `src/db/catalogo.ts` | Tablas del catálogo compartido. |
+| `src/app/error.tsx` | Pantalla para errores inesperados. |
+| `src/app/registro/page.tsx` | Formulario de registro. |
+| `src/app/login/page.tsx` | Formulario de inicio de sesión. |
+| `src/app/perfil/` | Perfil protegido y cierre de sesión. |
+| `src/app/api/auth/[...all]/route.ts` | Integración de las rutas de Better Auth. |
+| `src/app/catalogo/page.tsx` | Consulta y presentación del catálogo. |
+| `src/app/catalogo/anadir-coleccion.tsx` | Selección de plataforma y estado inicial. |
+| `src/app/coleccion/page.tsx` | Consulta privada, ordenación y filtros. |
+| `src/app/coleccion/acciones.ts` | Incorporación de juegos a la colección. |
+| `src/app/coleccion/acciones-estado.ts` | Actualización del estado. |
+| `src/app/coleccion/acciones-plataforma.ts` | Actualización de la plataforma. |
+| `src/app/coleccion/acciones-eliminar.ts` | Eliminación de una entrada propia. |
+| `src/app/coleccion/formulario-estado.tsx` | Formulario de cambio de estado. |
+| `src/app/coleccion/formulario-plataforma.tsx` | Formulario de cambio de plataforma. |
+| `src/app/coleccion/eliminar-entrada.tsx` | Confirmación y envío de la eliminación. |
+| `src/lib/auth.ts` | Configuración de Better Auth en el servidor. |
+| `src/lib/auth-client.ts` | Cliente de autenticación para el navegador. |
+| `src/db/index.ts` | Acceso a D1 mediante Drizzle. |
+| `src/db/catalogo.ts` | Tablas del catálogo. |
 | `src/db/auth-schema.ts` | Tablas de autenticación. |
 | `src/db/coleccion.ts` | Tabla de la colección privada. |
 | `src/db/schema.ts` | Exportación conjunta del esquema. |
-| `drizzle.config.ts` | Configuración para generar migraciones. |
-| `drizzle/0000_inicial.sql` | Migración inicial. |
-| `drizzle/meta/` | Metadatos de Drizzle Kit. |
-| `open-next.config.ts` | Configuración del adaptador OpenNext. |
+| `data/catalogo.sql` | Datos iniciales del catálogo. |
+| `drizzle/` | Migraciones SQL y metadatos. |
+| `drizzle.config.ts` | Configuración de Drizzle Kit. |
+| `eslint.config.mjs` | Reglas de revisión y exclusión de archivos generados. |
+| `open-next.config.ts` | Configuración de OpenNext. |
 | `wrangler.jsonc` | Configuración de Workers y D1. |
-| `public/_headers` | Cabeceras de los archivos estáticos. |
+| `public/_headers` | Caché de archivos estáticos versionados. |
 | `docs/SPEC.md` | Especificación del proyecto. |
 
 ## Comprobaciones
@@ -401,34 +396,114 @@ Ejecutar ESLint:
 npm run lint
 ```
 
-Consultar las tablas locales:
+Compilar Next.js:
 
 ```bash
-npx wrangler d1 execute mi-ludoteca-db --local --command "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name;"
+npm run build
 ```
 
-Además de las ocho tablas de la aplicación, aparece `d1_migrations`,
-que registra las migraciones aplicadas.
+Compilar para Workers:
 
-Verificaciones realizadas durante el desarrollo:
+```bash
+npx opennextjs-cloudflare build
+```
 
-- TypeScript y ESLint.
-- Generación y aplicación de la migración inicial en local.
-- Instalación y arranque desde una clonación nueva antes de añadir OpenNext.
-- Compilación y arranque de producción local con Next.js.
-- Compilación de OpenNext tras actualizar Terser.
-- Vista previa local en Workers.
-- Aplicación de la migración inicial en D1 remoto.
-- Despliegue y visualización de la portada pública.
+ESLint excluye los archivos generados de `.next`, `.open-next`,
+`.wrangler` y `cloudflare-env.d.ts`, además de las salidas de
+compilación configuradas.
 
-Las pruebas de autenticación, privacidad y operaciones sobre colecciones
-se realizarán cuando esas funcionalidades estén implementadas.
+### Pruebas realizadas
+
+Las comprobaciones funcionales se han realizado manualmente.
+
+| Área | Comprobación realizada |
+|---|---|
+| Autenticación | Registro, rechazo de credenciales incorrectas, acceso y cierre de sesión. |
+| Protección de páginas | Acceso a páginas privadas condicionado a la sesión. |
+| Catálogo | Consulta de los juegos y sus plataformas desde D1. |
+| Alta en colección | Selección de plataforma y estado inicial, con persistencia. |
+| Duplicados | Rechazo de una combinación ya incorporada por el mismo usuario. |
+| Estado | Actualización y conservación del cambio después de recargar. |
+| Plataforma | Cambio dentro del mismo juego y conservación del estado. |
+| Plataforma duplicada | Rechazo del cambio si la combinación de destino ya existe en la colección. |
+| Plataforma manipulada | Rechazo de una relación correspondiente a otro juego. |
+| Eliminación | Cancelación sin cambios y eliminación confirmada de la entrada propia. |
+| Filtros | Estado, plataforma, combinación de ambos, limpieza y ausencia de resultados. |
+| Privacidad | Dos usuarios con colecciones independientes, incluso para el mismo juego. |
+| Propiedad | Rechazo de intentos de actualizar o eliminar una entrada ajena mediante un ID manipulado. |
+| Estado manipulado | Rechazo de un valor ajeno a los cuatro estados permitidos. |
+| Ordenación | Entradas más recientes al principio de la colección. |
+| Error inesperado | Visualización de la pantalla de error mediante una ruta temporal posteriormente eliminada. |
+| Móvil | Revisión visual a 320 píxeles de colección, catálogo, login y registro. |
+| Teclado | Recorrido del formulario de acceso con Tab y Mayús + Tab. |
+| Revisión estática | TypeScript y ESLint completados sin errores. |
+| Compilación | Build de Next.js y build de OpenNext completados. |
+| Workers local | Inicio de sesión, catálogo y cambio de estado conservado tras recargar en la vista previa. |
+
+Estas pruebas no constituyen una auditoría completa de seguridad
+ni de accesibilidad.
+
+La instalación y el arranque desde una clonación nueva se comprobaron
+durante el Hito 2, antes de incorporar OpenNext y las funcionalidades
+del Hito 3. No se presenta esa prueba histórica como una nueva
+verificación del estado actual.
+
+## Configuración de Cloudflare
+
+- `main` apunta a `.open-next/worker.js`.
+- `nodejs_compat` habilita las API de Node.js necesarias.
+- `ASSETS` proporciona acceso a los archivos estáticos.
+- `WORKER_SELF_REFERENCE` referencia al propio Worker.
+- `DB` proporciona acceso a D1.
+- `workers_dev` habilita la dirección pública de Cloudflare.
+- `public/_headers` configura caché para los archivos estáticos
+  versionados de Next.js.
+
+La configuración inicial no incorpora almacenamiento adicional
+para caché incremental.
+
+`wrangler.jsonc` contiene el identificador de la base de datos remota
+del proyecto. Este identificador no es una contraseña ni concede
+acceso por sí solo.
+
+Para desplegar una copia en otra cuenta, deben crearse los recursos
+propios y adaptar la configuración.
+
+## Estado del despliegue público
+
+Durante el Hito 2 se completaron:
+
+- Creación de D1 en Cloudflare.
+- Aplicación de la migración inicial remota.
+- Compilación con OpenNext.
+- Primer despliegue en Workers.
+- Comprobación de la portada pública.
+
+La versión funcional del Hito 3 todavía no se ha publicado.
+
+Su despliegue requiere preparar las variables y el secreto de
+autenticación de producción, utilizar la URL pública correspondiente,
+aplicar las migraciones pendientes y cargar el catálogo remoto.
+
+Después debe generarse una nueva compilación de OpenNext y publicarse,
+comprobando autenticación y operaciones sobre la base remota.
+
+Los comandos de compilación y publicación son:
+
+```bash
+npx opennextjs-cloudflare build
+npx opennextjs-cloudflare deploy
+```
+
+Las variables locales deben revisarse antes de preparar una compilación
+destinada a producción, para evitar utilizar valores de desarrollo.
+
+El despliegue se realiza desde la terminal. Subir commits a GitHub
+no publica automáticamente la aplicación.
 
 ## Dependencias y avisos conocidos
 
-La instalación de OpenNext añadió avisos relacionados con Terser.
-Se sustituyó la versión afectada por `5.51.3` mediante esta regla
-en `package.json`:
+Se incorporó esta sustitución de Terser en `package.json`:
 
 ```json
 "overrides": {
@@ -436,34 +511,37 @@ en `package.json`:
 }
 ```
 
-Después del cambio:
+Tras el cambio se comprobó la versión instalada, desaparecieron
+los avisos de Terser de la auditoría realizada y funcionaron
+la compilación y la vista previa de OpenNext.
 
-- `npm list terser` confirmó la versión sustituida.
-- Los avisos de Terser desaparecieron de `npm audit`.
-- La compilación de OpenNext y la vista previa funcionaron.
+La última auditoría registrada mantenía cuatro avisos moderados
+en la cadena de dependencias de desarrollo de Drizzle Kit,
+relacionados con esbuild. Este dato corresponde a esa ejecución;
+debe actualizarse cuando se realice una nueva auditoría.
 
-La última auditoría realizada mantiene cuatro avisos moderados en
-la cadena de dependencias de desarrollo de Drizzle Kit, relacionados
-con esbuild. Quedan pendientes de seguimiento.
+No se aplicó `npm audit fix --force`, porque proponía cambios
+incompatibles en las versiones.
 
-No se ha aplicado `npm audit fix --force`, ya que proponía instalar
-versiones anteriores con cambios incompatibles.
+Durante la instalación aparecieron avisos de compatibilidad
+de dependencias de ESLint. La revisión actual del proyecto
+se ha completado sin errores ni avisos.
 
-Durante la instalación aparecieron avisos de compatibilidad de
-dependencias de ESLint. Su ejecución se completó sin errores
-antes de incorporar OpenNext.
-
-El despliegue mostró una advertencia de Node `DEP0190`.
+En el primer despliegue apareció la advertencia de Node `DEP0190`.
 La publicación terminó correctamente.
 
-## Alcance
+## Alcance y trabajo pendiente
 
-El catálogo será compartido y se cargará mediante datos preparados
-para el proyecto. Podrá ampliarse sin duplicar la información
-de cada juego en las colecciones.
+El MVP utiliza un catálogo compartido preparado para el proyecto
+y colecciones privadas por usuario.
 
-Las propuestas de juegos por usuarios, la moderación y la validación
-mediante IA quedan fuera del MVP.
+Quedan fuera del MVP las propuestas de juegos por usuarios,
+la moderación, la validación mediante IA y las funcionalidades sociales.
 
-El alcance completo y el registro de decisiones se recogen en
-[docs/SPEC.md](docs/SPEC.md).
+El alcance completo se recoge en [docs/SPEC.md](docs/SPEC.md).
+
+Para cerrar la entrega del Hito 3 queda preparar la demostración
+de 2–3 minutos y revisar los materiales de entrega.
+
+La actualización y comprobación del despliegue público se abordarán
+en la siguiente fase.
