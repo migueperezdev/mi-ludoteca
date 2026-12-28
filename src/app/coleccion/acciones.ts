@@ -33,6 +33,7 @@ export async function anadirColeccion(
     }
 
     const juegoPlataformaId = datos.get("juegoPlataformaId");
+    const estado = datos.get("estado");
 
     if (
       typeof juegoPlataformaId !== "string" ||
@@ -42,6 +43,18 @@ export async function anadirColeccion(
       return {
         exito: false,
         mensaje: "Selecciona una plataforma válida.",
+      };
+    }
+
+    if (
+      estado !== "pendiente" &&
+      estado !== "jugando" &&
+      estado !== "terminado" &&
+      estado !== "abandonado"
+    ) {
+      return {
+        exito: false,
+        mensaje: "Selecciona un estado válido.",
       };
     }
 
@@ -66,7 +79,7 @@ export async function anadirColeccion(
         id: crypto.randomUUID(),
         userId: sesion.user.id,
         juegoPlataformaId,
-        estado: "pendiente",
+        estado,
       })
       .onConflictDoNothing({
         target: [
@@ -87,7 +100,7 @@ export async function anadirColeccion(
 
     return {
       exito: true,
-      mensaje: "Juego añadido a tu colección como pendiente.",
+      mensaje: "Juego añadido a tu colección.",
     };
   } catch {
     return {
