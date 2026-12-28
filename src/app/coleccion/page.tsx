@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/db";
@@ -13,6 +13,7 @@ import {
 } from "@/db/catalogo";
 
 import FormularioEstado from "./formulario-estado";
+import FormularioPlataforma from "./formulario-plataforma";
 import EliminarEntrada from "./eliminar-entrada";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,19 @@ export default async function ColeccionPage({ searchParams }: Props) {
     .from(plataformas)
     .orderBy(asc(plataformas.nombre));
 
+  const opcionesPlataforma = await db
+    .select({
+      id: juegosPlataformas.id,
+      juegoId: juegosPlataformas.juegoId,
+      nombre: plataformas.nombre,
+    })
+    .from(juegosPlataformas)
+    .innerJoin(
+      plataformas,
+      eq(juegosPlataformas.plataformaId, plataformas.id),
+    )
+    .orderBy(asc(plataformas.nombre));
+
   const valorEstado = parametros.estado;
 
   const filtroEstado =
@@ -86,6 +100,8 @@ export default async function ColeccionPage({ searchParams }: Props) {
   const entradas = await db
     .select({
       id: entradasColeccion.id,
+      juegoId: juegos.id,
+      juegoPlataformaId: entradasColeccion.juegoPlataformaId,
       titulo: juegos.titulo,
       plataforma: plataformas.nombre,
       estado: entradasColeccion.estado,
@@ -114,7 +130,10 @@ export default async function ColeccionPage({ searchParams }: Props) {
           : undefined,
       ),
     )
-    .orderBy(asc(juegos.titulo), asc(plataformas.nombre));
+    .orderBy(
+      desc(entradasColeccion.createdAt),
+      asc(entradasColeccion.id),
+    );
 
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-16 text-slate-100">
@@ -154,7 +173,9 @@ export default async function ColeccionPage({ searchParams }: Props) {
           className="mt-8 rounded-xl border border-slate-700 bg-slate-900 p-5"
         >
           <fieldset>
-            <legend className="font-semibold">Filtrar mi colección</legend>
+            <legend className="font-semibold">
+              Filtrar mi colección
+            </legend>
 
             <div className="mt-4 flex flex-wrap items-end gap-4">
               <div>
@@ -244,35 +265,53 @@ export default async function ColeccionPage({ searchParams }: Props) {
           </div>
         ) : (
           <ul className="mt-8 space-y-4">
-            {entradas.map((entrada) => (
-              <li
-                key={entrada.id}
-                className="rounded-xl border border-slate-700 bg-slate-900 p-5"
-              >
-                <h2 className="text-xl font-semibold">
-                  {entrada.titulo}
-                </h2>
+            {entradas.map((entrada) => {
+              const plataformasDelJuego = opcionesPlataforma.filter(
+                (opcion) => opcion.juegoId === entrada.juegoId,
+              );
 
-                <p className="mt-3 text-cyan-200">
-                  {entrada.plataforma}
-                </p>
+              return (
+                <li
+                  key={entrada.id}
+                  className="rounded-xl border border-slate-700 bg-slate-900 p-5"
+                >
+                  <h2 className="text-xl font-semibold">
+                    {entrada.titulo}
+                  </h2>
 
-                <p className="mt-2 text-slate-300">
-                  Estado: {nombresEstados[entrada.estado]}
-                </p>
+                  <p className="mt-3 text-cyan-200">
+                    {entrada.plataforma}
+                  </p>
 
-                <FormularioEstado
-                  entradaId={entrada.id}
-                  estadoActual={entrada.estado}
-                />
+                  <p className="mt-2 text-slate-300">
+                    Estado: {nombresEstados[entrada.estado]}
+                  </p>
 
-                <EliminarEntrada
-                  entradaId={entrada.id}
-                  titulo={entrada.titulo}
-                  plataforma={entrada.plataforma}
-                />
-              </li>
-            ))}
+                  <FormularioEstado
+                    entradaId={entrada.id}
+                    estadoActual={entrada.estado}
+                  />
+
+                  {plataformasDelJuego.length > 1 ? (
+                    <FormularioPlataforma
+                      entradaId={entrada.id}
+                      juegoPlataformaActual={entrada.juegoPlataformaId}
+                      plataformas={plataformasDelJuego}
+                    />
+                  ) : (
+                    <p className="mt-5 text-sm text-slate-400">
+                      Este juego solo tiene una plataforma disponible.
+                    </p>
+                  )}
+
+                  <EliminarEntrada
+                    entradaId={entrada.id}
+                    titulo={entrada.titulo}
+                    plataforma={entrada.plataforma}
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
